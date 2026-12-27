@@ -24,3 +24,9 @@ flate2 = "1"
 [build-dependencies]
 tauri-winres = "0.3.7"
 
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = "symbols"
+codegen-units = 1

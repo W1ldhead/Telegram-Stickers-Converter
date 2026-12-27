@@ -1,0 +1,15 @@
+StickerMaker includes unmodified FFmpeg n8.1.3-14-g330caae0c1-20261007
+(ffmpeg.exe, ffprobe.exe and seven shared libraries), Copyright 2000-2026
+the FFmpeg developers. The bundled build reports LGPL version 3 or later.
+See FFmpeg-LGPL.txt and GPL-3.0.txt. FFmpeg is executed as a separate process.
+
+FFmpeg project and source tree
+https://ffmpeg.org/
+https://github.com/FFmpeg/FFmpeg/tree/330caae0c1
+Build scripts and dependencies
+https://github.com/BtbN/FFmpeg-Builds
+
+The executable is for local use. These links do not constitute an archive
+of the exact corresponding source and dependencies of this binary.
+Before redistributing, prepare the matching source and notices.
+

@@ -10,3 +10,7 @@ PE32+ AMD64 0x8664, GUI subsystem 2. Секции .text, .rdata, .data, .pdata, 
 
 rustc 1.100.1, Cargo 1.100.1, stable-x86_64-pc-windows-msvc, VS 18 Build Tools MSVC 14.52.37025 Hostx64/x64, Git. Локальный Git инициализирован без удалённого репозитория.
 
+
+## Выпуск
+
+dist/StickerMaker.exe, 77 762 560 байт, SHA-256 969F45746CA3588CF55E231A8EFCC0F887E810459342924C34981363C4F6ABEE. GUI AMD64, встроенный значок с семью исходными изображениями. Статический MSVC CRT. Импорты GUI перечислены в research/analysis/pecheck.log. В составе комплектных медиафайлов используются системные библиотеки Windows и UCRT. Программный рендерер в дистрибутив не добавлялся.
