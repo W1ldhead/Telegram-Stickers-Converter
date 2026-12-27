@@ -1,4 +1,4 @@
-use super::{bold, muted};
+use super::design::*;
 use eframe::egui::*;
 use std::path::PathBuf;
 use stickermaker::*;
@@ -82,7 +82,7 @@ impl Row {
             };
         };
         let mut s = if i.image {
-            "фото → видео 1,0 с".into()
+            "Фото · 1,0 с".into()
         } else {
             format!("{:.1} с · {} fps", i.duration, i.fps.label()).replace('.', ",")
         };
@@ -92,7 +92,7 @@ impl Row {
         let (w, h) = k.content(i.width, i.height);
         s += &format!(" · {}×{} → {w}×{h}", i.width, i.height);
         if k.pad(i) {
-            s += " в квадрате 100×100";
+            s += " в 100×100";
         }
         s
     }
@@ -100,13 +100,17 @@ impl Row {
         let old = (self.mode, self.start);
         let modes = [
             (Mode::First, "Первые 3 секунды"),
-            (Mode::Start, "Начать с … с"),
+            (Mode::Start, "Начать с отметки"),
             (Mode::Speed, "Ускорить до 3 секунд"),
         ];
         ui.horizontal_wrapped(|ui| {
-            ui.label("Длиннее 3 с:");
+            ui.label(
+                RichText::new("Длиннее 3 с")
+                    .size(13.)
+                    .color(Palette::of(ui).muted),
+            );
             ComboBox::from_id_salt("mode")
-                .width(166.)
+                .width(182.)
                 .selected_text(modes[self.mode as usize].1)
                 .show_ui(ui, |ui| {
                     for (m, t) in modes {
@@ -114,7 +118,6 @@ impl Row {
                     }
                 });
             if self.mode == Mode::Start {
-                ui.label("Начать с");
                 let max = (duration * 10.).round() / 10.;
                 if ui.small_button("−").clicked() {
                     self.start = (self.start - 0.5).max(0.);
@@ -152,68 +155,138 @@ impl Row {
         }
     }
     pub fn show(&mut self, ui: &mut Ui, k: Kind, editable: bool) -> bool {
-        let mut remove = false;
-        Frame::new()
-            .inner_margin(8)
-            .corner_radius(5)
-            .stroke(ui.visuals().widgets.noninteractive.bg_stroke)
-            .show(ui, |ui| {
-                ui.set_min_width(ui.available_width());
-                ui.horizontal_top(|ui| {
-                    let width = ui.available_width();
-                    ui.allocate_ui_with_layout(
-                        vec2(width - 218., 36.),
-                        Layout::top_down(Align::Min),
-                        |ui| {
-                            ui.spacing_mut().item_spacing.y = 2.;
-                            let name = self.path.file_name().unwrap_or_default().to_string_lossy();
-                            ui.add(Label::new(bold(name, 13.)).truncate())
-                                .on_hover_text(self.path.display().to_string());
-                            let s = self.details(k);
-                            ui.add(Label::new(RichText::new(&s).color(muted(ui))).truncate())
-                                .on_hover_text(s);
-                        },
-                    );
-                    let red = Color32::from_rgb(229, 70, 65);
-                    let normal = ui.visuals().text_color();
-                    let (text, color, tip) = match &self.state {
-                        State::Probing => ("Анализ…".into(), normal, ""),
-                        State::Queued => ("В очереди".into(), normal, ""),
-                        State::Unreadable(t) => (t.clone(), red, t.as_str()),
-                        State::Processing(n) => (
-                            format!("Обработка {n}%"),
-                            Color32::from_rgb(61, 139, 253),
-                            "",
-                        ),
-                        State::Done(s, t) => {
-                            (s.clone(), Color32::from_rgb(46, 170, 84), t.as_str())
-                        }
-                        State::Error(s, t) => (s.clone(), red, t.as_str()),
-                    };
-                    ui.allocate_ui_with_layout(
-                        vec2(172., 30.),
-                        Layout::right_to_left(Align::Center),
-                        |ui| {
-                            let r = ui.add(Label::new(RichText::new(text).color(color)).truncate());
-                            if !tip.is_empty() {
-                                r.on_hover_text(tip);
-                            }
-                        },
-                    );
-                    remove = ui
-                        .add_enabled(editable, Button::new("×"))
-                        .on_hover_text("Убрать из списка")
-                        .clicked();
-                });
-                if let Some(duration) = self
-                    .info
-                    .as_ref()
-                    .map(|i| i.duration)
-                    .filter(|&v| v > TARGET)
-                {
-                    ui.add_enabled_ui(editable, |ui| self.options(ui, duration));
-                }
+        let c = Palette::of(ui);
+        let duration = self
+            .info
+            .as_ref()
+            .map(|i| i.duration)
+            .filter(|&v| v > TARGET);
+        let width = ui.available_width();
+        let h = if duration.is_some() { 110. } else { 72. };
+        let (r, _) = ui.allocate_exact_size(vec2(width, h), Sense::hover());
+        if !ui.is_rect_visible(r) {
+            return false;
+        }
+        let center = r.left_top() + vec2(32., 36.);
+        let image = self.info.as_ref().is_some_and(|i| i.image);
+        let invalid = matches!(self.state, State::Unreadable(_) | State::Error(..));
+        let (symbol, color) = if invalid {
+            (Icon::Alert, c.danger)
+        } else if image {
+            (Icon::Photo, c.accent)
+        } else {
+            (
+                Icon::Video,
+                if ui.visuals().dark_mode {
+                    Color32::from_rgb(112, 192, 249)
+                } else {
+                    Color32::from_rgb(22, 112, 185)
+                },
+            )
+        };
+        ui.painter().rect_filled(
+            Rect::from_center_size(center, Vec2::splat(38.)),
+            10.,
+            color.gamma_multiply(0.13),
+        );
+        icon(ui.painter(), symbol, center, color);
+
+        let close = Rect::from_center_size(pos2(r.right() - 23., center.y), Vec2::splat(28.));
+        let del = ui.interact(
+            close,
+            ui.scope_id().with("remove"),
+            if editable {
+                Sense::click()
+            } else {
+                Sense::hover()
+            },
+        );
+        del.widget_info(|| WidgetInfo::labeled(Role::Button, editable, "Убрать из списка"));
+        if editable && (del.hovered() || del.has_focus()) {
+            ui.painter().rect_filled(close, 7., c.line);
+        }
+        icon(
+            ui.painter(),
+            Icon::Close,
+            close.center(),
+            if editable { c.muted } else { c.edge },
+        );
+        let remove = del
+            .on_hover_text("Убрать из списка")
+            .on_hover_cursor(if editable {
+                CursorIcon::PointingHand
+            } else {
+                CursorIcon::Default
+            })
+            .clicked();
+        let (text, fg, tip) = match &self.state {
+            State::Probing => ("Анализ…".to_owned(), c.muted, ""),
+            State::Queued => ("В очереди".into(), c.muted, ""),
+            State::Processing(n) => (format!("Обработка {n}%"), c.accent, ""),
+            State::Done(s, t) => (s.clone(), c.success, t.as_str()),
+            State::Unreadable(s) => ("Не читается".into(), c.danger, s.as_str()),
+            State::Error(_, t) => ("Ошибка".into(), c.danger, t.as_str()),
+        };
+        let status = ui.painter().layout_no_wrap(text, semi(13.), fg);
+        let end = pos2(close.left() - 11., center.y);
+        let left = end.x - status.size().x;
+        let pos = pos2(left - 12., end.y);
+        if matches!(self.state, State::Done(..)) {
+            icon(ui.painter(), Icon::Check, pos, fg);
+        } else {
+            ui.painter().circle_filled(pos, 3., fg);
+        }
+        let status_rect = Rect::from_min_max(pos - vec2(8., 14.), end + vec2(0., 14.));
+        ui.painter()
+            .galley(pos2(left, center.y - status.size().y / 2.), status, fg);
+        if !tip.is_empty() {
+            ui.interact(status_rect, ui.scope_id().with("status"), Sense::hover())
+                .on_hover_text(tip);
+        }
+        let name = self.path.file_name().unwrap_or_default().to_string_lossy();
+        let details = match &self.state {
+            State::Unreadable(s) | State::Error(s, _) => s.clone(),
+            State::Probing => "Определяем параметры файла…".to_owned(),
+            _ => self.details(k),
+        };
+        let start = r.left() + 65.;
+        let limit = (status_rect.left() - start - 12.).max(60.);
+        let mut labels = ui.new_child(
+            UiBuilder::new()
+                .max_rect(Rect::from_min_size(
+                    pos2(start, r.top() + 14.),
+                    vec2(limit, 46.),
+                ))
+                .layout(Layout::top_down(Align::Min)),
+        );
+        labels.spacing_mut().item_spacing.y = 3.;
+        labels
+            .add(Label::new(RichText::new(name).font(semi(14.5))).truncate())
+            .on_hover_text(self.path.display().to_string());
+        labels
+            .add(
+                Label::new(RichText::new(&details).size(13.).color(if invalid {
+                    c.danger
+                } else {
+                    c.muted
+                }))
+                .truncate(),
+            )
+            .on_hover_text(details);
+        if let Some(duration) = duration {
+            let area = Rect::from_min_max(pos2(start, r.top() + 62.), r.max - vec2(6., 6.));
+            let mut opts = ui.new_child(
+                UiBuilder::new()
+                    .id_salt("trim")
+                    .max_rect(area)
+                    .layout(Layout::top_down(Align::Min)),
+            );
+            opts.add_enabled_ui(editable, |ui| {
+                ui.spacing_mut().item_spacing = vec2(6., 4.);
+                ui.spacing_mut().button_padding = vec2(7., 4.);
+                self.options(ui, duration)
             });
+        }
         remove
     }
 }
