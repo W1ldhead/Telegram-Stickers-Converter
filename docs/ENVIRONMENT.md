@@ -13,4 +13,4 @@ rustc 1.100.1, Cargo 1.100.1, stable-x86_64-pc-windows-msvc, VS 18 Build Tools M
 
 ## Выпуск
 
-dist/StickerMaker.exe, 77 762 560 байт, SHA-256 969F45746CA3588CF55E231A8EFCC0F887E810459342924C34981363C4F6ABEE. GUI AMD64, встроенный значок с семью исходными изображениями. Статический MSVC CRT. Импорты GUI перечислены в research/analysis/pecheck.log. В составе комплектных медиафайлов используются системные библиотеки Windows и UCRT. Программный рендерер в дистрибутив не добавлялся.
+dist/StickerMaker.exe, 77 809 664 байта, SHA-256 FBABF7B79FBC0AA76C04863EECA51532D0302C7B02CBD5FA395EE3AA96BC35EE. GUI AMD64, встроенный значок с семью исходными изображениями. Статический MSVC CRT. Импорты GUI перечислены в research/analysis/ui-pecheck.log. В составе комплектных медиафайлов используются системные библиотеки Windows и UCRT. Программный рендерер в дистрибутив не добавлялся.
