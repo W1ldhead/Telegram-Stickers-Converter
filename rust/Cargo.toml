@@ -1,0 +1,26 @@
+[package]
+name = "stickermaker"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+default-run = "StickerMaker"
+
+[[bin]]
+name = "StickerMaker"
+path = "src/main.rs"
+
+[[example]]
+name = "core"
+path = "examples/core.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow","default_fonts","clipboard"] }
+rfd = { version = "0.18", default-features = false }
+serde_json = "1"
+tempfile = "3"
+winreg = "0.56"
+flate2 = "1"
+
+[build-dependencies]
+tauri-winres = "0.3.7"
+
