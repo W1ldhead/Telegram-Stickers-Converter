@@ -1,0 +1,13 @@
+/latest-build/
+/old-source/
+/samples/
+/screenshots/
+/legacy/
+/research/
+/dist/
+/rust/target/
+/rust/assets/bin/
+__pycache__/
+*.pyc
+*.log
+
