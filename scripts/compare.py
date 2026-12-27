@@ -19,6 +19,7 @@ def frames(f):
     return m,hashlib.sha256(b).hexdigest(),(min(b[3::4]),max(b[3::4]))
 results=[]
 for row in json.loads((gold/'results.json').read_text(encoding='utf8')):
+    if '--samples' in sys.argv and not (r/'samples'/row.get('output','')).is_file():continue
     src=r/'inputs'/row['file']
     cmd=[exe,src,'-o',out,'--mode',row['mode'],'--start',str(row['start'])]
     if row['kind']=='emoji':cmd+=['--emoji']
@@ -45,5 +46,7 @@ for row in json.loads((gold/'results.json').read_text(encoding='utf8')):
     results.append(row)
     print(len(results),row['file'],row['kind'],row['ok'],flush=True)
     (out/'comparison.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
+assert len(results)==(2 if '--samples' in sys.argv else len(json.loads((gold/'results.json').read_text(encoding='utf8'))))
 sys.exit(int(not all(x['ok'] for x in results)))
+
 
